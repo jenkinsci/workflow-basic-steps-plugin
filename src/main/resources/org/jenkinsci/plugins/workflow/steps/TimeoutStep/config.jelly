@@ -34,4 +34,7 @@ THE SOFTWARE.
     <f:entry field="activity" title="${%Timeout after inactivity}">
         <f:checkbox/>
     </f:entry>
+    <f:entry field="failOnTimeout" title="${%Mark build as failed on timeout}">
+        <f:checkbox/>
+    </f:entry>
 </j:jelly>

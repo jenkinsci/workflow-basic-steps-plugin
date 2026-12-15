@@ -24,6 +24,8 @@ public class TimeoutStep extends Step implements Serializable {
 
     private boolean activity = false;
 
+    private boolean failOnTimeout;
+
     @DataBoundConstructor
     public TimeoutStep(int time) {
         this.time = time;
@@ -49,6 +51,15 @@ public class TimeoutStep extends Step implements Serializable {
 
     public boolean isActivity() {
         return activity;
+    }
+
+    @DataBoundSetter
+    public void setFailOnTimeout(boolean failOnTimeout) {
+        this.failOnTimeout = failOnTimeout;
+    }
+
+    public boolean isFailOnTimeout() {
+        return failOnTimeout;
     }
 
     @Override
