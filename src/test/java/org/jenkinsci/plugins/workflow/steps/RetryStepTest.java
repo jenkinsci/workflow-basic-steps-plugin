@@ -13,6 +13,7 @@ import hudson.model.queue.QueueTaskFuture;
 import hudson.security.ACL;
 import hudson.security.ACLContext;
 import java.io.IOException;
+import jenkins.model.InterruptedBuildAction;
 import org.htmlunit.html.HtmlPage;
 import org.jenkinsci.Symbol;
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
@@ -234,6 +235,34 @@ class RetryStepTest {
         r.assertLogContains("try 0", run);
         r.assertLogContains("try 1", run);
         r.assertLogContains("try 2", run);
+    }
+
+    @Test
+    void recoveredInterruptionIsNotRecorded() throws Exception {
+        WorkflowJob p = r.createProject(WorkflowJob.class);
+        p.setDefinition(new CpsFlowDefinition("""
+                                int count = 0
+                                retry(3) {
+                                  timeout(time: 1, unit: 'SECONDS') {
+                                    if (count++ < 2) {
+                                      sleep 15
+                                    }
+                                  }
+                                }
+                                """, true));
+
+        WorkflowRun run = r.buildAndAssertSuccess(p);
+        assertEquals(2, JenkinsRule.getLog(run).split("Timeout has been exceeded", -1).length - 1);
+        assertTrue(run.getActions(InterruptedBuildAction.class).isEmpty());
+    }
+
+    @Test
+    void finalInterruptionIsRecorded() throws Exception {
+        WorkflowJob p = r.createProject(WorkflowJob.class);
+        p.setDefinition(new CpsFlowDefinition("retry(2) { timeout(time: 1, unit: 'SECONDS') { sleep 15 } }", true));
+
+        WorkflowRun run = r.buildAndAssertStatus(Result.ABORTED, p);
+        assertEquals(1, run.getActions(InterruptedBuildAction.class).size());
     }
 
     @Issue("JENKINS-49707")
