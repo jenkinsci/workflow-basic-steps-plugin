@@ -73,6 +73,17 @@
         <artifactId>workflow-job</artifactId>
         <version>1622.vc41c189cb_e5f</version>
       </dependency>
+      <dependency>
+        <groupId>org.jenkins-ci.plugins.workflow</groupId>
+        <artifactId>workflow-step-api</artifactId>
+        <version>741.v5263d8b_93a_2b_</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jenkins-ci.plugins.workflow</groupId>
+        <artifactId>workflow-step-api</artifactId>
+        <version>741.v5263d8b_93a_2b_</version>
+        <classifier>tests</classifier>
+      </dependency>
     </dependencies>
   </dependencyManagement>
   <dependencies>
