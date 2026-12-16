@@ -73,6 +73,17 @@
         <artifactId>workflow-job</artifactId>
         <version>1622.vc41c189cb_e5f</version>
       </dependency>
+      <dependency>
+        <groupId>org.jenkins-ci.plugins.workflow</groupId>
+        <artifactId>workflow-step-api</artifactId>
+        <version>741.v5263d8b_93a_2b_</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jenkins-ci.plugins.workflow</groupId>
+        <artifactId>workflow-step-api</artifactId>
+        <version>741.v5263d8b_93a_2b_</version>
+        <classifier>tests</classifier>
+      </dependency>
     </dependencies>
   </dependencyManagement>
   <dependencies>
@@ -103,8 +114,6 @@
     <dependency>
       <groupId>org.jenkins-ci.plugins.workflow</groupId>
       <artifactId>workflow-step-api</artifactId>
-      <!-- TODO https://github.com/jenkinsci/workflow-step-api-plugin/pull/267 -->
-      <version>740.v54901cff78cf</version>
     </dependency>
     <dependency>
       <groupId>org.jenkins-ci.plugins.workflow</groupId>
@@ -235,8 +244,6 @@
     <dependency>
       <groupId>org.jenkins-ci.plugins.workflow</groupId>
       <artifactId>workflow-step-api</artifactId>
-      <!-- TODO https://github.com/jenkinsci/workflow-step-api-plugin/pull/267 -->
-      <version>740.v54901cff78cf</version>
       <classifier>tests</classifier>
       <scope>test</scope>
     </dependency>

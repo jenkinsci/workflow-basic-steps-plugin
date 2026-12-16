@@ -1,5 +1,8 @@
 package org.jenkinsci.plugins.workflow.steps;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -253,7 +256,7 @@ class RetryStepTest {
 
         WorkflowRun run = r.buildAndAssertSuccess(p);
         assertEquals(2, JenkinsRule.getLog(run).split("Timeout has been exceeded", -1).length - 1);
-        assertTrue(run.getActions(InterruptedBuildAction.class).isEmpty());
+        assertThat(run.getActions(InterruptedBuildAction.class), empty());
     }
 
     @Test
@@ -262,7 +265,7 @@ class RetryStepTest {
         p.setDefinition(new CpsFlowDefinition("retry(2) { timeout(time: 1, unit: 'SECONDS') { sleep 15 } }", true));
 
         WorkflowRun run = r.buildAndAssertStatus(Result.ABORTED, p);
-        assertEquals(1, run.getActions(InterruptedBuildAction.class).size());
+        assertThat(run.getActions(InterruptedBuildAction.class), hasSize(1));
     }
 
     @Issue("JENKINS-49707")
