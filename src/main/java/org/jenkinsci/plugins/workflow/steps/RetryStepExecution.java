@@ -4,7 +4,6 @@ import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.AbortException;
 import hudson.Functions;
-import hudson.model.Run;
 import hudson.model.TaskListener;
 import java.io.IOException;
 import java.util.List;
@@ -71,7 +70,7 @@ public class RetryStepExecution extends AbstractStepExecutionImpl {
                     if (t instanceof AbortException) {
                         l.error(t.getMessage());
                     } else if (t instanceof FlowInterruptedException fie) {
-                        fie.handle(context.get(Run.class), l);
+                        fie.printCauses(l);
                     } else {
                         Functions.printStackTrace(t, l.error("Execution failed"));
                     }
