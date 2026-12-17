@@ -1,5 +1,8 @@
 <div>
     Executes the code inside the block with a determined time out limit.
-    If the time limit is reached, an exception (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException) is thrown, which leads to aborting
-    the build (unless it is caught and processed somehow).
+    If the time limit is reached, Jenkins cancels execution of the code inside the block and throws an
+    <code>org.jenkinsci.plugins.workflow.steps.FlowInterruptedException</code>.
+    You can catch this exception to handle the timeout yourself.
+    If the exception is not caught, the build ends with <code>ABORTED</code> by default
+    or <code>FAILURE</code> when <code>failOnTimeout</code> is set to <code>true</code>.
 </div>

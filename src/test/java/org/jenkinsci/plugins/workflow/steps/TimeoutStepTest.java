@@ -84,6 +84,7 @@ class TimeoutStepTest {
         sessions.then(j -> {
             TimeoutStep s1 = new TimeoutStep(3);
             s1.setUnit(TimeUnit.HOURS);
+            s1.setFailOnTimeout(true);
             TimeoutStep s2 = new StepConfigTester(j).configRoundTrip(s1);
             j.assertEqualDataBoundBeans(s1, s2);
         });
@@ -99,6 +100,18 @@ class TimeoutStepTest {
             p.setDefinition(new CpsFlowDefinition(
                     "node { timeout(time:5, unit:'SECONDS') { sleep 10; echo 'NotHere' } }", true));
             WorkflowRun b = j.buildAndAssertStatus(Result.ABORTED, p);
+            j.assertLogNotContains("NotHere", b);
+        });
+    }
+
+    @Test
+    void failOnTimeout() throws Throwable {
+        sessions.then(j -> {
+            WorkflowJob p = j.createProject(WorkflowJob.class, "p");
+            p.setDefinition(new CpsFlowDefinition(
+                    "timeout(time: 2, unit: 'SECONDS', failOnTimeout: true) { sleep 10; echo 'NotHere' }", true));
+            WorkflowRun b = j.buildAndAssertStatus(Result.FAILURE, p);
+            j.assertLogContains("Timeout has been exceeded", b);
             j.assertLogNotContains("NotHere", b);
         });
     }
@@ -351,6 +364,24 @@ class TimeoutStepTest {
             WorkflowJob p = j.createProject(WorkflowJob.class, "p");
             p.setDefinition(new CpsFlowDefinition("timeout(time: 2, unit: 'SECONDS') {unkillable()}", true));
             j.buildAndAssertStatus(Result.ABORTED, p);
+        });
+    }
+
+    @Test
+    void failOnTimeoutAfterGracePeriod() throws Throwable {
+        sessions.then(j -> {
+            WorkflowJob p = j.createProject(WorkflowJob.class, "p");
+            p.setDefinition(new CpsFlowDefinition("""
+                        timeout(time: 3, unit: 'SECONDS', failOnTimeout: true) {
+                          try {
+                            sleep 20
+                          } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+                            sleep 20
+                          }
+                        }
+                        """, true));
+            WorkflowRun b = j.buildAndAssertStatus(Result.FAILURE, p);
+            j.assertLogContains("Body did not finish within grace period", b);
         });
     }
 

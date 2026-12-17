@@ -49,6 +49,8 @@ public class TimeoutStepExecution extends AbstractStepExecutionImpl {
     /** Used to track whether this is timing out on inactivity. */
     private final boolean activity;
 
+    private final boolean failOnTimeout;
+
     /**
      * Whether we are forcing the body to end.
      *
@@ -63,6 +65,7 @@ public class TimeoutStepExecution extends AbstractStepExecutionImpl {
     TimeoutStepExecution(TimeoutStep step, StepContext context) {
         super(context);
         this.activity = step.isActivity();
+        this.failOnTimeout = step.isFailOnTimeout();
         id = activity ? UUID.randomUUID().toString() : null;
         timeout = step.getUnit().toMillis(step.getTime());
     }
@@ -150,13 +153,14 @@ public class TimeoutStepExecution extends AbstractStepExecutionImpl {
             LOGGER.log(Level.WARNING, null, e);
         }
         String nodeId = flowNode != null ? flowNode.getId() : null;
+        Result result = failOnTimeout ? Result.FAILURE : Result.ABORTED;
         if (forcible) {
             if (!killer.isCancelled()) {
                 try {
                     if (getContext().get(Run.class) instanceof Run<?, ?> build
                             && build.getOneOffExecutor() instanceof OneOffExecutor ooe) {
                         listener().getLogger().println("Body did not finish within grace period; aborting build");
-                        ooe.interrupt(Result.ABORTED, new ExceededTimeout(nodeId));
+                        ooe.interrupt(result, new ExceededTimeout(nodeId));
                     } else {
                         LOGGER.warning(() -> "could not find executor for " + getContext() + " to abort it");
                     }
@@ -166,7 +170,7 @@ public class TimeoutStepExecution extends AbstractStepExecutionImpl {
             }
         } else {
             listener().getLogger().println("Cancelling nested steps due to timeout");
-            body.cancel(new ExceededTimeout(nodeId));
+            body.cancel(new FlowInterruptedException(result, true, new ExceededTimeout(nodeId)));
             forcible = true;
             timeout = GRACE_PERIOD;
             resetTimer();
